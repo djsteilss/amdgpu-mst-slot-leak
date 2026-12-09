@@ -1,0 +1,21 @@
+--- a/drivers/gpu/drm/amd/display/dc/link/link_dpms.c
++++ b/drivers/gpu/drm/amd/display/dc/link/link_dpms.c
+@@ -1360,6 +1360,18 @@
+ 	if (link_hwss->ext.update_stream_allocation_table == NULL ||
+ 			link_dp_get_encoding_format(&link->cur_link_settings) == DP_UNKNOWN_ENCODING) {
+ 		DC_LOG_DEBUG("Unknown encoding format\n");
++		/*
++		 * The link never came up (e.g. link training failed), but
++		 * allocate_mst_payload() already accounted this payload in the
++		 * MST manager through drm_dp_add_payload_part1(). Release that
++		 * accounting here, otherwise mgr->payload_count and
++		 * mgr->next_start_slot stay elevated for the lifetime of the
++		 * manager and every later payload on this connector is placed
++		 * past the stale slots, eventually beyond slot 63.
++		 */
++		dm_helpers_dp_mst_update_mst_mgr_for_deallocation(
++				stream->ctx,
++				stream);
+ 		return DC_ERROR_UNEXPECTED;
+ 	}
+ 

@@ -1,0 +1,32 @@
+===== PATCHED link_dpms.c =====
+A. healthy plug / unplug / replug
+  hotplug: first stream, 1440p75 no DSC        payload_count=  1 next_start_slot= 39 | 01-38
+  hotplug: three streams with DSC              payload_count=  3 next_start_slot= 64 | 01-21 22-43 44-63
+  after unplug                                 payload_count=  0 next_start_slot=  1 |
+  hotplug: first stream, 1440p75 no DSC        payload_count=  1 next_start_slot= 39 | 01-38
+  hotplug: three streams with DSC              payload_count=  3 next_start_slot= 64 | 01-21 22-43 44-63
+  -> ok
+
+B. link training fails at first enable, then replug (the 07:38 boot)
+      kernel(error): Failure: unknown encoding format
+  enable with failed training                  payload_count=  1 next_start_slot= 32 | 01-31
+      kernel(debug): Unknown encoding format
+  failed stream torn down                      payload_count=  0 next_start_slot=  1 |
+  hotplug: first stream, 1440p75 no DSC        payload_count=  1 next_start_slot= 39 | 01-38
+  hotplug: three streams with DSC              payload_count=  3 next_start_slot= 64 | 01-21 22-43 44-63
+  -> ok
+
+C. cable pulled: MST off first, streams torn down after
+  hotplug: first stream, 1440p75 no DSC        payload_count=  1 next_start_slot= 39 | 01-38
+  hotplug: three streams with DSC              payload_count=  3 next_start_slot= 64 | 01-21 22-43 44-63
+  after unplug                                 payload_count=  0 next_start_slot=  1 |
+  hotplug: first stream, 1440p75 no DSC        payload_count=  1 next_start_slot= 39 | 01-38
+  hotplug: three streams with DSC              payload_count=  3 next_start_slot= 64 | 01-21 22-43 44-63
+  -> ok
+
+D. training fails twice in a row, then replug
+  after two failed bring-ups                   payload_count=  0 next_start_slot=  1 |
+  hotplug: first stream, 1440p75 no DSC        payload_count=  1 next_start_slot= 39 | 01-38
+  hotplug: three streams with DSC              payload_count=  3 next_start_slot= 64 | 01-21 22-43 44-63
+  -> ok
+
